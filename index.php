@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Institución Educativa</title>
     <link rel="stylesheet" href="CSS/estilos.css">
+    <script src="JS/validacion.js" defer></script>
 </head>
 <body>
     <header>
@@ -35,7 +36,7 @@
         ?>
             <section class="contenido">
                 <h2>Bienvenido</h2>
-                <p>Bienvenido a nuestra institución educativa. Navega por las diferentes secciones usando el menú superior.</p>
+                <p>Bienvenido la pagina de la institucion, practica con PHP.</p>
             </section>
         <?php
         } elseif ($seccion_actual == 'unidades') {
@@ -55,27 +56,54 @@
                 <h2>Contacto</h2>
 
                 <!-- POST -->
-                <form method="POST" action="index.php?seccion=contacto">
+                <form method="POST" action="index.php?seccion=contacto" id="formContacto">
                     <div class="campo">
                         <label for="nombre">Nombre:</label>
                         <input type="text" id="nombre" name="nombre">
+                        <span class="error" id="errorNombre"></span>
                     </div>
                     <div class="campo">
                         <label for="correo">Correo electrónico:</label>
                         <input type="email" id="correo" name="correo">
+                        <span class="error" id="errorCorreo"></span>
                     </div>
                     <button type="submit">Enviar</button>
                 </form>
 
                 <?php
-                // B. POST
+                // Validación PHP (Backend)
                 if ($_SERVER['REQUEST_METHOD'] == 'POST') {
-                    if (isset($_POST['nombre']) && isset($_POST['correo'])) {
-                        $nombre = $_POST['nombre'];
-                        $correo = $_POST['correo'];
+                    $errores = [];
+                    $nombre = isset($_POST['nombre']) ? trim($_POST['nombre']) : '';
+                    $correo = isset($_POST['correo']) ? trim($_POST['correo']) : '';
 
+                    // Validar nombre
+                    if (empty($nombre)) {
+                        $errores[] = 'El nombre es requerido';
+                    } elseif (strlen($nombre) < 3) {
+                        $errores[] = 'El nombre debe tener al menos 3 caracteres';
+                    }
+
+                    // Validar correo
+                    if (empty($correo)) {
+                        $errores[] = 'El correo es requerido';
+                    } elseif (!filter_var($correo, FILTER_VALIDATE_EMAIL)) {
+                        $errores[] = 'El formato del correo no es válido';
+                    }
+
+                    // Mostrar errores o datos
+                    if (!empty($errores)) {
+                        echo "<div class='datos-error'>";
+                        echo "<h3>Errores de validación:</h3>";
+                        echo "<ul>";
+                        foreach ($errores as $error) {
+                            echo "<li>" . htmlspecialchars($error) . "</li>";
+                        }
+                        echo "</ul>";
+                        echo "</div>";
+                    } else {
                         echo "<div class='datos-enviados'>";
-                        echo "<h3>Datos recibidos:</h3>";
+                        echo "<h3>Datos recibidos correctamente:</h3>";
                         echo "<p>Nombre: " . htmlspecialchars($nombre) . "</p>";
                         echo "<p>Correo: " . htmlspecialchars($correo) . "</p>";
                         echo "</div>";
